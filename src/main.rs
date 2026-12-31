@@ -116,35 +116,29 @@ fn watch(config_path: &String, dry_run: bool) {
     let (mut notify_obj, _) =
         fs_notify::Notify::new(&conf.fs_watch, paths, on_event_sender).unwrap();
     let config_path_clone = config_path.clone();
-    thread::spawn(move || loop {
-        let path = match on_event_receiver.recv() {
-            Ok(p) => p,
-            Err(e) => {
-                eprintln!("{}", e);
-                continue;
-            }
-        };
-
-        let conf = get_config(&config_path_clone);
-        for cur_lib_config in conf.libraries {
-            let cur_lib = library::Library::new(&cur_lib_config.1, &dry_run);
-            if !cur_lib.contains_path(Path::new(&path)) {
-                continue;
-            }
-
-            let number = match cur_lib.process(Some(Path::new(&path))) {
-                Ok(n) => n,
-                Err(e) => {
-                    eprintln!("{}", e);
-                    0
+    thread::spawn(move || {
+        for path in on_event_receiver {
+            let conf = get_config(&config_path_clone);
+            for cur_lib_config in conf.libraries {
+                let cur_lib = library::Library::new(&cur_lib_config.1, &dry_run);
+                if !cur_lib.contains_path(Path::new(&path)) {
+                    continue;
                 }
-            };
 
-            if number > 0 {
-                println!(
-                    "Processed '{}' as part of the {} library",
-                    path, cur_lib_config.0
-                );
+                let number = match cur_lib.process(Some(Path::new(&path))) {
+                    Ok(n) => n,
+                    Err(e) => {
+                        eprintln!("{}", e);
+                        0
+                    }
+                };
+
+                if number > 0 {
+                    println!(
+                        "Processed '{}' as part of the {} library",
+                        path, cur_lib_config.0
+                    );
+                }
             }
         }
     });

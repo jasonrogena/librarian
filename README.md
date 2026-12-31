@@ -69,6 +69,8 @@ mv "{{ file_path }}" /home/jrogena/Music/
 
 #### Filesystem Watching
 
+On Windows, `fs-librarian watch` watches the configured directories and their subdirectories. Use a TOML literal string for Windows paths, for example `directories = ['C:\Users\Alice\Downloads']`.
+
 The following configurations, related to filesystem watching, are available:
 
  - `min_command_exec_freq`: Optional. The minimum frequency (in seconds) between running the configured command against a file. Useful in situations where a file is updated frequently but you don't want Librarian to run against the file as frequently as it is updated.
