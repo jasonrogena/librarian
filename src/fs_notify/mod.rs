@@ -8,17 +8,13 @@ use ttl_cache::TtlCache;
 mod fanotify_notifier;
 mod notify_notifier;
 
-// #[cfg(test)]
-// #[cfg(target_family = "unix")]
-// mod tests_supported_os;
-// #[cfg(test)]
-// #[cfg(target_family = "windows")]
-// mod tests_unsupported_os;
+#[cfg(test)]
+mod tests_supported_os;
 
 #[derive(Debug, thiserror::Error)]
 pub enum Error {
-    #[error("An error was thrown by NotifyNotifier")]
-    NotifyNotifier(#[from] notify_notifier::Error),
+    #[error("An error was thrown by NotifyNotifier: {0}")]
+    NotifyNotifier(#[from] notify::Error),
     #[error("An error was thrown by NotifyNotifier")]
     FanotifyNotifier(#[from] fanotify_notifier::Error),
     #[error("An error was thrown while trying to interract with the notification system")]
